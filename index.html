@@ -8,137 +8,28 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1b4332">
   <title>Đơn Xin Nghỉ Phép</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: "Times New Roman", Times, serif;
-    }
-    body {
-      margin: 0;
-      padding: 16px;
-      background-color: #e9ecef;
-      color: #111111;
-      min-height: 100vh;
-    }
-    .sheet {
-      max-width: 520px;
-      margin: 0 auto;
-      background-color: #ffffff;
-      border: 1px solid #222222;
-      box-shadow: 5px 5px 0px #222222;
-    }
-    .top-banner {
-      border-bottom: 3px double #1b4332;
-      padding: 18px 20px 16px;
-      background-color: #f8f9fa;
-      text-align: center;
-    }
-    .top-banner::before {
-      content: "";
-      display: block;
-      height: 5px;
-      background-color: #1b4332;
-      margin: -18px -20px 14px -20px;
-    }
-    .nation-title {
-      font-size: 13px;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #111111;
-      margin: 0;
-    }
-    .nation-motto {
-      font-size: 13.5px;
-      font-weight: bold;
-      color: #111111;
-      margin: 2px 0 0;
-      display: inline-block;
-      border-bottom: 1.5px solid #111111;
-      padding-bottom: 3px;
-    }
-    .top-title {
-      font-size: 21px;
-      font-weight: bold;
-      text-transform: uppercase;
-      color: #111111;
-      margin: 14px 0 0;
-    }
-    .form-area {
-      padding: 20px;
-    }
-    .field {
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 15px;
-      font-weight: bold;
-      margin-bottom: 5px;
-      color: #111111;
-    }
-    label span {
-      color: #b91c1c;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #444444;
-      border-radius: 0px;
-      font-size: 15px;
-      background-color: #ffffff;
-      color: #111111;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border: 1.5px solid #1b4332;
-      background-color: #f7fdf9;
-    }
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-    .btn-send {
-      width: 100%;
-      padding: 11px 16px;
-      background-color: #1b4332;
-      color: #ffffff;
-      border: 1px solid #1b4332;
-      border-radius: 0px;
-      font-size: 16px;
-      font-weight: bold;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-    .btn-send:hover {
-      background-color: #143326;
-    }
-    .btn-send:disabled {
-      background-color: #777777;
-      border-color: #777777;
-      cursor: not-allowed;
-    }
-    .msg {
-      display: none;
-      margin-top: 14px;
-      padding: 11px;
-      border: 1px solid;
-      font-size: 14px;
-      text-align: center;
-    }
-    .msg.ok {
-      display: block;
-      background-color: #edf7ed;
-      border-color: #1b4332;
-      color: #1b4332;
-    }
-    .msg.err {
-      display: block;
-      background-color: #fdecea;
-      border-color: #b91c1c;
-      color: #b91c1c;
-    }
+    * { box-sizing: border-box; font-family: "Times New Roman", Times, serif; }
+    body { margin: 0; padding: 16px; background-color: #e9ecef; color: #111111; min-height: 100vh; }
+    .sheet { max-width: 520px; margin: 0 auto; background-color: #ffffff; border: 1px solid #222222; box-shadow: 5px 5px 0px #222222; }
+    .top-banner { border-bottom: 3px double #1b4332; padding: 18px 20px 16px; background-color: #f8f9fa; text-align: center; }
+    .top-banner::before { content: ""; display: block; height: 5px; background-color: #1b4332; margin: -18px -20px 14px -20px; }
+    .nation-title { font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; margin: 0; }
+    .nation-motto { font-size: 13.5px; font-weight: bold; margin: 2px 0 0; display: inline-block; border-bottom: 1.5px solid #111111; padding-bottom: 3px; }
+    .top-title { font-size: 21px; font-weight: bold; text-transform: uppercase; margin: 14px 0 0; }
+    .form-area { padding: 20px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 15px; font-weight: bold; margin-bottom: 5px; }
+    label span { color: #b91c1c; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #444444; font-size: 15px; background-color: #ffffff; }
+    input:focus, select:focus, textarea:focus { outline: none; border: 1.5px solid #1b4332; background-color: #f7fdf9; }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn-send { width: 100%; padding: 11px 16px; background-color: #1b4332; color: #ffffff; border: 1px solid #1b4332; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+    .btn-send:disabled { background-color: #777777; border-color: #777777; cursor: not-allowed; }
+    .msg { display: none; margin-top: 14px; padding: 11px; border: 1px solid; font-size: 14px; text-align: center; }
+    .msg.ok { display: block; background-color: #edf7ed; border-color: #1b4332; color: #1b4332; }
+    .msg.err { display: block; background-color: #fdecea; border-color: #b91c1c; color: #b91c1c; }
   </style>
 </head>
 <body>
@@ -156,32 +47,26 @@
         <label>Họ và tên nhân viên <span>*</span></label>
         <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A" required>
       </div>
-
       <div class="field">
         <label>Bộ phận / Phòng ban <span>*</span></label>
         <input type="text" id="dept" placeholder="Ví dụ: Phòng HSE / Sản xuất" required>
       </div>
-
       <div class="field">
         <label>Chức vụ <span>*</span></label>
         <input type="text" id="pos" placeholder="Ví dụ: Nhân viên / Thực tập sinh" required>
       </div>
-
       <div class="field">
         <label>Tổng số ngày / giờ nghỉ <span>*</span></label>
         <input type="text" id="duration" placeholder="Ví dụ: 1 ngày (15/12) hoặc 4 giờ (Sáng 15/12)" required>
       </div>
-
       <div class="field">
         <label>Lý do xin nghỉ <span>*</span></label>
         <textarea id="reason" placeholder="Nhập lý do xin nghỉ phép..." required></textarea>
       </div>
-
       <div class="field">
         <label>Email của bạn (để nhận đơn PDF đã duyệt) <span>*</span></label>
         <input type="email" id="empEmail" placeholder="nhanvien@congty.com" required>
       </div>
-
       <div class="field">
         <label>Chọn Lãnh đạo duyệt đơn <span>*</span></label>
         <select id="managerEmail" required>
@@ -190,16 +75,19 @@
           <option value="anime28122003@gmail.com">Test Lãnh đạo 2 (anime28122003@gmail.com)</option>
         </select>
       </div>
-
       <button type="submit" class="btn-send" id="submitBtn">GỬI ĐƠN XIN NGHỈ</button>
     </form>
-
     <div id="statusMsg" class="msg"></div>
   </div>
 </div>
 
 <script>
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
+  const EMAILJS_PUBLIC_KEY = '4RIGp8CYi9KiSomOq';
+  const EMAILJS_SERVICE_ID = 'service_h38o7ku';
+  const EMAILJS_TEMPLATE_ID = 'template_scdmhyu';
+  const APPROVE_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
+
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
   document.getElementById('leaveForm').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -211,32 +99,43 @@
     statusMsg.className = 'msg';
     statusMsg.style.display = 'none';
 
-    const params = new URLSearchParams({
-      action: 'submit_request',
-      name: document.getElementById('name').value.trim(),
-      dept: document.getElementById('dept').value.trim(),
-      pos: document.getElementById('pos').value.trim(),
-      duration: document.getElementById('duration').value.trim(),
-      reason: document.getElementById('reason').value.trim(),
-      empEmail: document.getElementById('empEmail').value.trim(),
-      managerEmail: document.getElementById('managerEmail').value
+    const name = document.getElementById('name').value.trim();
+    const dept = document.getElementById('dept').value.trim();
+    const pos = document.getElementById('pos').value.trim();
+    const duration = document.getElementById('duration').value.trim();
+    const reason = document.getElementById('reason').value.trim();
+    const empEmail = document.getElementById('empEmail').value.trim();
+    const managerEmail = document.getElementById('managerEmail').value;
+    const reqId = 'NP-' + Date.now();
+
+    const baseParams = new URLSearchParams({
+      reqId, name, dept, pos, duration, reason, empEmail, managerEmail
     });
 
-    fetch(`${WEB_APP_URL}?${params.toString()}`, {
-      method: 'GET',
-      mode: 'no-cors'
-    })
+    const templateParams = {
+      to_email: managerEmail,
+      from_name: name,
+      dept: dept,
+      pos: pos,
+      duration: duration,
+      reason: reason,
+      reply_to: empEmail,
+      approve_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=approve`,
+      reject_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=reject`
+    };
+
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
       .then(function() {
         btn.disabled = false;
         btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
-        statusMsg.innerText = 'Đã gửi đơn thành công! Hệ thống đã ghi nhận và gửi email cho Lãnh đạo.';
+        statusMsg.innerText = 'Đã gửi đơn thành công qua EmailJS!';
         statusMsg.className = 'msg ok';
         document.getElementById('leaveForm').reset();
       })
       .catch(function(err) {
         btn.disabled = false;
         btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
-        statusMsg.innerText = 'Có lỗi xảy ra: ' + err.message;
+        statusMsg.innerText = 'Lỗi EmailJS: ' + (err.text || err.message || 'Kiểm tra lại Template ID');
         statusMsg.className = 'msg err';
       });
   });
