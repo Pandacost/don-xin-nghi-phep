@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1b4332">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1b4332">
   <title>Đơn Xin Nghỉ Phép</title>
   <style>
     * {
@@ -169,7 +169,7 @@
 
       <div class="field">
         <label>Tổng số ngày / giờ nghỉ <span>*</span></label>
-        <input type="text" id="duration" placeholder="Ví dụ: 1 ngày hoặc 4 giờ" required>
+        <input type="text" id="duration" placeholder="Ví dụ: 1 ngày (15/12) hoặc 4 giờ (Sáng 15/12)" required>
       </div>
 
       <div class="field">
@@ -199,6 +199,7 @@
 </div>
 
 <script>
+  // Dán đúng link /exec của bản triển khai Apps Script mới nhất vào đây
   const WEB_APP_URL = 'PASTE_YOUR_EXEC_URL_HERE';
 
   document.getElementById('leaveForm').addEventListener('submit', function(e) {
@@ -211,31 +212,24 @@
     statusMsg.className = 'msg';
     statusMsg.style.display = 'none';
 
-    const formData = {
-      name: document.getElementById('name').value.trim(),
-      dept: document.getElementById('dept').value.trim(),
-      pos: document.getElementById('pos').value.trim(),
-      duration: document.getElementById('duration').value.trim(),
-      reason: document.getElementById('reason').value.trim(),
-      empEmail: document.getElementById('empEmail').value.trim(),
-      managerEmail: document.getElementById('managerEmail').value
-    };
+    const params = new URLSearchParams();
+    params.append('name', document.getElementById('name').value.trim());
+    params.append('dept', document.getElementById('dept').value.trim());
+    params.append('pos', document.getElementById('pos').value.trim());
+    params.append('duration', document.getElementById('duration').value.trim());
+    params.append('reason', document.getElementById('reason').value.trim());
+    params.append('empEmail', document.getElementById('empEmail').value.trim());
+    params.append('managerEmail', document.getElementById('managerEmail').value);
 
-    if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
     fetch(WEB_APP_URL, {
       method: 'POST',
       mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(formData)
+      body: params
     })
       .then(function() {
         btn.disabled = false;
         btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
-        statusMsg.innerText = 'Đã gửi đơn thành công. Vui lòng kiểm tra email sau khi Lãnh đạo phê duyệt.';
+        statusMsg.innerText = 'Đã gửi đơn thành công! Hệ thống đã ghi nhận và gửi email cho Lãnh đạo phê duyệt.';
         statusMsg.className = 'msg ok';
         document.getElementById('leaveForm').reset();
       })
@@ -246,6 +240,12 @@
         statusMsg.className = 'msg err';
       });
   });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 </script>
 
 </body>
