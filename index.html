@@ -8,7 +8,6 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1b4332">
   <title>Đơn Xin Nghỉ Phép</title>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -200,12 +199,7 @@
 </div>
 
 <script>
-  const EMAILJS_PUBLIC_KEY = '4RIGp8CYi9KiSomOq';
-  const EMAILJS_SERVICE_ID = 'service_h38o7ku';
-  const EMAILJS_TEMPLATE_ID = 'template_scdmhyu';
-  const APPROVE_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
-
-  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
 
   document.getElementById('leaveForm').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -217,53 +211,32 @@
     statusMsg.className = 'msg';
     statusMsg.style.display = 'none';
 
-    const name = document.getElementById('name').value.trim();
-    const dept = document.getElementById('dept').value.trim();
-    const pos = document.getElementById('pos').value.trim();
-    const duration = document.getElementById('duration').value.trim();
-    const reason = document.getElementById('reason').value.trim();
-    const empEmail = document.getElementById('empEmail').value.trim();
-    const managerEmail = document.getElementById('managerEmail').value;
-    const reqId = 'NP-' + Date.now();
-
-    const baseParams = new URLSearchParams({
-      reqId,
-      name,
-      dept,
-      pos,
-      duration,
-      reason,
-      empEmail,
-      managerEmail
+    const params = new URLSearchParams({
+      action: 'submit_request',
+      name: document.getElementById('name').value.trim(),
+      dept: document.getElementById('dept').value.trim(),
+      pos: document.getElementById('pos').value.trim(),
+      duration: document.getElementById('duration').value.trim(),
+      reason: document.getElementById('reason').value.trim(),
+      empEmail: document.getElementById('empEmail').value.trim(),
+      managerEmail: document.getElementById('managerEmail').value
     });
 
-    const approveUrl = `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=approve`;
-    const rejectUrl = `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=reject`;
-
-    const templateParams = {
-      to_email: managerEmail,
-      from_name: name,
-      dept,
-      pos,
-      duration,
-      reason,
-      reply_to: empEmail,
-      approve_url: approveUrl,
-      reject_url: rejectUrl
-    };
-
-    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+    fetch(`${WEB_APP_URL}?${params.toString()}`, {
+      method: 'GET',
+      mode: 'no-cors'
+    })
       .then(function() {
         btn.disabled = false;
         btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
-        statusMsg.innerText = 'Đã gửi đơn thành công qua email!';
+        statusMsg.innerText = 'Đã gửi đơn thành công! Hệ thống đã ghi nhận và gửi email cho Lãnh đạo.';
         statusMsg.className = 'msg ok';
         document.getElementById('leaveForm').reset();
       })
       .catch(function(err) {
         btn.disabled = false;
         btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
-        statusMsg.innerText = 'Gửi thất bại: ' + (err.text || err.message || 'Kiểm tra lại mã EmailJS');
+        statusMsg.innerText = 'Có lỗi xảy ra: ' + err.message;
         statusMsg.className = 'msg err';
       });
   });
