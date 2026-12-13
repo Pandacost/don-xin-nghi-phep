@@ -179,12 +179,12 @@
       </div>
 
       <div class="field">
-        <label>Email của bạn <span>*</span></label>
+        <label>Email của bạn (để nhận đơn PDF đã duyệt) <span>*</span></label>
         <input type="email" id="empEmail" placeholder="nhanvien@congty.com" required>
       </div>
 
       <div class="field">
-        <label>Chọn Lãnh đạo nhận đơn <span>*</span></label>
+        <label>Chọn Lãnh đạo duyệt đơn <span>*</span></label>
         <select id="managerEmail" required>
           <option value="">-- Chọn email lãnh đạo --</option>
           <option value="xfury700@gmail.com">Test Lãnh đạo 1 (xfury700@gmail.com)</option>
@@ -203,6 +203,7 @@
   const EMAILJS_PUBLIC_KEY = '4RIGp8CYi9KiSomOq';
   const EMAILJS_SERVICE_ID = 'service_h38o7ku';
   const EMAILJS_TEMPLATE_ID = 'template_yfi8xli';
+  const APPROVE_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
 
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
@@ -216,14 +217,39 @@
     statusMsg.className = 'msg';
     statusMsg.style.display = 'none';
 
+    const name = document.getElementById('name').value.trim();
+    const dept = document.getElementById('dept').value.trim();
+    const pos = document.getElementById('pos').value.trim();
+    const duration = document.getElementById('duration').value.trim();
+    const reason = document.getElementById('reason').value.trim();
+    const empEmail = document.getElementById('empEmail').value.trim();
+    const managerEmail = document.getElementById('managerEmail').value;
+    const reqId = 'NP-' + Date.now();
+
+    const baseParams = new URLSearchParams({
+      reqId,
+      name,
+      dept,
+      pos,
+      duration,
+      reason,
+      empEmail,
+      managerEmail
+    });
+
+    const approveUrl = `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=approve`;
+    const rejectUrl = `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=reject`;
+
     const templateParams = {
-      to_email: document.getElementById('managerEmail').value,
-      from_name: document.getElementById('name').value.trim(),
-      dept: document.getElementById('dept').value.trim(),
-      pos: document.getElementById('pos').value.trim(),
-      duration: document.getElementById('duration').value.trim(),
-      reason: document.getElementById('reason').value.trim(),
-      reply_to: document.getElementById('empEmail').value.trim()
+      to_email: managerEmail,
+      from_name: name,
+      dept,
+      pos,
+      duration,
+      reason,
+      reply_to: empEmail,
+      approve_url: approveUrl,
+      reject_url: rejectUrl
     };
 
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
