@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1b4332">
   <title>Đơn Xin Nghỉ Phép</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -178,12 +179,12 @@
       </div>
 
       <div class="field">
-        <label>Email của bạn (để nhận đơn PDF đã duyệt) <span>*</span></label>
+        <label>Email của bạn <span>*</span></label>
         <input type="email" id="empEmail" placeholder="nhanvien@congty.com" required>
       </div>
 
       <div class="field">
-        <label>Chọn Lãnh đạo duyệt đơn <span>*</span></label>
+        <label>Chọn Lãnh đạo nhận đơn <span>*</span></label>
         <select id="managerEmail" required>
           <option value="">-- Chọn email lãnh đạo --</option>
           <option value="xfury700@gmail.com">Test Lãnh đạo 1 (xfury700@gmail.com)</option>
@@ -199,7 +200,11 @@
 </div>
 
 <script>
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
+  const EMAILJS_PUBLIC_KEY = 'PASTE_PUBLIC_KEY_HERE';
+  const EMAILJS_SERVICE_ID = 'PASTE_SERVICE_ID_HERE';
+  const EMAILJS_TEMPLATE_ID = 'PASTE_TEMPLATE_ID_HERE';
+
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
   document.getElementById('leaveForm').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -211,31 +216,28 @@
     statusMsg.className = 'msg';
     statusMsg.style.display = 'none';
 
-    const params = new URLSearchParams();
-    params.append('action', 'submit');
-    params.append('name', document.getElementById('name').value.trim());
-    params.append('dept', document.getElementById('dept').value.trim());
-    params.append('pos', document.getElementById('pos').value.trim());
-    params.append('duration', document.getElementById('duration').value.trim());
-    params.append('reason', document.getElementById('reason').value.trim());
-    params.append('empEmail', document.getElementById('empEmail').value.trim());
-    params.append('managerEmail', document.getElementById('managerEmail').value);
+    const templateParams = {
+      to_email: document.getElementById('managerEmail').value,
+      from_name: document.getElementById('name').value.trim(),
+      dept: document.getElementById('dept').value.trim(),
+      pos: document.getElementById('pos').value.trim(),
+      duration: document.getElementById('duration').value.trim(),
+      reason: document.getElementById('reason').value.trim(),
+      reply_to: document.getElementById('empEmail').value.trim()
+    };
 
-    fetch(WEB_APP_URL + '?' + params.toString(), {
-      method: 'GET',
-      mode: 'no-cors'
-    })
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
       .then(function() {
         btn.disabled = false;
         btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
-        statusMsg.innerText = 'Đã gửi đơn thành công! Hệ thống đã ghi nhận và gửi email cho Lãnh đạo phê duyệt.';
+        statusMsg.innerText = 'Đã gửi đơn thành công qua email!';
         statusMsg.className = 'msg ok';
         document.getElementById('leaveForm').reset();
       })
       .catch(function(err) {
         btn.disabled = false;
         btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
-        statusMsg.innerText = 'Có lỗi xảy ra: ' + err.message;
+        statusMsg.innerText = 'Gửi thất bại: ' + (err.text || err.message || 'Kiểm tra lại mã EmailJS');
         statusMsg.className = 'msg err';
       });
   });
