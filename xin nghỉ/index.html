@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b4332">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Đơn Xin Nghỉ Phép</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Times New Roman", Times, serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #e9ecef;
+      color: #111111;
+      min-height: 100vh;
+    }
+    .sheet {
+      max-width: 520px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #222222;
+      box-shadow: 5px 5px 0px #222222;
+    }
+    .top-banner {
+      border-bottom: 3px double #1b4332;
+      padding: 18px 20px 16px;
+      background-color: #f8f9fa;
+      text-align: center;
+    }
+    .top-banner::before {
+      content: "";
+      display: block;
+      height: 5px;
+      background-color: #1b4332;
+      margin: -18px -20px 14px -20px;
+    }
+    .nation-title {
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #111111;
+      margin: 0;
+    }
+    .nation-motto {
+      font-size: 13.5px;
+      font-weight: bold;
+      color: #111111;
+      margin: 2px 0 0;
+      display: inline-block;
+      border-bottom: 1.5px solid #111111;
+      padding-bottom: 3px;
+    }
+    .top-title {
+      font-size: 21px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #111111;
+      margin: 14px 0 0;
+    }
+    .form-area {
+      padding: 20px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #111111;
+    }
+    label span {
+      color: #b91c1c;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #444444;
+      border-radius: 0px;
+      font-size: 15px;
+      background-color: #ffffff;
+      color: #111111;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border: 1.5px solid #1b4332;
+      background-color: #f7fdf9;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .btn-send {
+      width: 100%;
+      padding: 11px 16px;
+      background-color: #1b4332;
+      color: #ffffff;
+      border: 1px solid #1b4332;
+      border-radius: 0px;
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-send:hover {
+      background-color: #143326;
+    }
+    .btn-send:disabled {
+      background-color: #777777;
+      border-color: #777777;
+      cursor: not-allowed;
+    }
+    .msg {
+      display: none;
+      margin-top: 14px;
+      padding: 11px;
+      border: 1px solid;
+      font-size: 14px;
+      text-align: center;
+    }
+    .msg.ok {
+      display: block;
+      background-color: #edf7ed;
+      border-color: #1b4332;
+      color: #1b4332;
+    }
+    .msg.err {
+      display: block;
+      background-color: #fdecea;
+      border-color: #b91c1c;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="top-banner">
+    <p class="nation-title">Cộng hòa xã hội chủ nghĩa Việt Nam</p>
+    <p class="nation-motto">Độc lập - Tự do - Hạnh phúc</p>
+    <h1 class="top-title">Đơn Xin Nghỉ Phép</h1>
+  </div>
+
+  <div class="form-area">
+    <form id="leaveForm">
+      <div class="field">
+        <label>Họ và tên nhân viên <span>*</span></label>
+        <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A" required>
+      </div>
+
+      <div class="field">
+        <label>Bộ phận / Phòng ban <span>*</span></label>
+        <input type="text" id="dept" placeholder="Ví dụ: Phòng HSE / Sản xuất" required>
+      </div>
+
+      <div class="field">
+        <label>Chức vụ <span>*</span></label>
+        <input type="text" id="pos" placeholder="Ví dụ: Nhân viên / Thực tập sinh" required>
+      </div>
+
+      <div class="field">
+        <label>Tổng số ngày / giờ nghỉ <span>*</span></label>
+        <input type="text" id="duration" placeholder="Ví dụ: 1 ngày hoặc 4 giờ" required>
+      </div>
+
+      <div class="field">
+        <label>Lý do xin nghỉ <span>*</span></label>
+        <textarea id="reason" placeholder="Nhập lý do xin nghỉ phép..." required></textarea>
+      </div>
+
+      <div class="field">
+        <label>Email của bạn (để nhận đơn PDF đã duyệt) <span>*</span></label>
+        <input type="email" id="empEmail" placeholder="nhanvien@congty.com" required>
+      </div>
+
+      <div class="field">
+        <label>Chọn Lãnh đạo duyệt đơn <span>*</span></label>
+        <select id="managerEmail" required>
+          <option value="">-- Chọn email lãnh đạo --</option>
+          <option value="xfury700@gmail.com">Test Lãnh đạo 1 (xfury700@gmail.com)</option>
+          <option value="anime28122003@gmail.com">Test Lãnh đạo 2 (anime28122003@gmail.com)</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-send" id="submitBtn">GỬI ĐƠN XIN NGHỈ</button>
+    </form>
+
+    <div id="statusMsg" class="msg"></div>
+  </div>
+</div>
+
+<script>
+  const WEB_APP_URL = 'PASTE_YOUR_EXEC_URL_HERE';
+
+  document.getElementById('leaveForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    btn.disabled = true;
+    btn.innerText = 'Đang gửi đơn...';
+    statusMsg.className = 'msg';
+    statusMsg.style.display = 'none';
+
+    const formData = {
+      name: document.getElementById('name').value.trim(),
+      dept: document.getElementById('dept').value.trim(),
+      pos: document.getElementById('pos').value.trim(),
+      duration: document.getElementById('duration').value.trim(),
+      reason: document.getElementById('reason').value.trim(),
+      empEmail: document.getElementById('empEmail').value.trim(),
+      managerEmail: document.getElementById('managerEmail').value
+    };
+
+    if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+    fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(formData)
+    })
+      .then(function() {
+        btn.disabled = false;
+        btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
+        statusMsg.innerText = 'Đã gửi đơn thành công. Vui lòng kiểm tra email sau khi Lãnh đạo phê duyệt.';
+        statusMsg.className = 'msg ok';
+        document.getElementById('leaveForm').reset();
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
+        statusMsg.innerText = 'Có lỗi xảy ra: ' + err.message;
+        statusMsg.className = 'msg err';
+      });
+  });
+</script>
+
+</body>
+</html>
