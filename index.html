@@ -198,10 +198,18 @@
         <label>Chọn Lãnh đạo duyệt đơn <span>*</span></label>
         <select id="managerEmail" required>
           <option value="">-- Chọn email lãnh đạo --</option>
-          <option value="xfury700@gmail.com">Test Lãnh đạo 1 (xfury700@gmail.com)</option>
-          <option value="anime28122003@gmail.com">Test Lãnh đạo 2 (anime28122003@gmail.com)</option>
+          <option value="xfury700@gmail.com">Ban HCTH(xfury700@gmail.com)</option>
+          <option value="anime28122003@gmail.com">Ban bla bla hehe (anime28122003@gmail.com)</option>
           <!-- Thêm sếp mới tại đây: <option value="email.sep@congty.com">Tên Sếp (email.sep@congty.com)</option> -->
         </select>
+        <div class="field">
+        <label>Từ ngày – Đến ngày (tùy chọn)</label>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <input type="date" id="fromDate" style="flex: 1;">
+          <span>–</span>
+          <input type="date" id="toDate" style="flex: 1;">
+        </div>
+      </div>
       </div>
 
       <button type="submit" class="btn-send" id="submitBtn">GỬI ĐƠN XIN NGHỈ</button>
