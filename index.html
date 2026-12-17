@@ -196,6 +196,14 @@
         <input type="text" id="pos" placeholder="Ví dụ: Nhân viên / Thực tập sinh" required>
       </div>
 
+       <div class="field">
+        <label>Loại đơn <span>*</span></label>
+        <select id="requestType" required>
+          <option value="Nghỉ phép">Đơn xin nghỉ phép</option>
+          <option value="Công tác">Giấy đi công tác</option>
+        </select>
+      </div>
+
       <div class="field">
         <label>Tổng số ngày nghỉ/công tác<span>*</span></label>
         <input type="text" id="duration" placeholder="Ví dụ: 1 ngày" required>
@@ -262,6 +270,7 @@
     statusMsg.className = 'msg';
     statusMsg.style.display = 'none';
 
+    const reqType = document.getElementById('requestType').value;
     const name = document.getElementById('name').value.trim();
     const dept = document.getElementById('dept').value.trim();
     const pos = document.getElementById('pos').value.trim();
