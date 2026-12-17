@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1b4332">
-  <title>Đơn Xin Nghỉ Phép</title>
+  <title>Đơn Xin Nghỉ Phép/Công Tác</title>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     * {
@@ -159,7 +159,7 @@
   <div class="top-banner">
     <p class="nation-title">Cộng hòa xã hội chủ nghĩa Việt Nam</p>
     <p class="nation-motto">Độc lập - Tự do - Hạnh phúc</p>
-    <h1 class="top-title">Đơn Xin Nghỉ Phép</h1>
+    <h1 class="top-title">Đơn Xin Nghỉ Phép/Công Tác</h1>
   </div>
 
   <div class="form-area">
@@ -180,11 +180,11 @@
       </div>
 
       <div class="field">
-        <label>Tổng số ngày / giờ nghỉ <span>*</span></label>
-        <input type="text" id="duration" placeholder="Ví dụ: 1 ngày (15/12) hoặc 4 giờ (Sáng 15/12)" required>
+        <label>Tổng số ngày nghỉ<span>*</span></label>
+        <input type="text" id="duration" placeholder="Ví dụ: 1 ngày" required>
       </div>
       <div class="field">
-        <label>Từ ngày – Đến ngày</label>
+        <label>Từ ngày - Đến ngày</label>
         <div style="display: flex; gap: 10px; align-items: center;">
           <input type="date" id="fromDate" style="flex: 1;">
           <span>–</span>
@@ -193,8 +193,8 @@
       </div>
 
       <div class="field">
-        <label>Lý do xin nghỉ <span>*</span></label>
-        <textarea id="reason" placeholder="Nhập lý do xin nghỉ phép..." required></textarea>
+        <label>Lý do xin nghỉ/công tác <span>*</span></label>
+        <textarea id="reason" placeholder="Nhập lý do xin nghỉ phép hoặc công tác..." required></textarea>
       </div>
 
       <div class="field">
@@ -213,7 +213,7 @@
         
       </div>
 
-      <button type="submit" class="btn-send" id="submitBtn">GỬI ĐƠN XIN NGHỈ</button>
+      <button type="submit" class="btn-send" id="submitBtn">GỬI ĐƠN</button>
     </form>
 
     <div id="statusMsg" class="msg"></div>
