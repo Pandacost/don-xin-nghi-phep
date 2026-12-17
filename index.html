@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1b4332">
-  <title>Đơn Xin Nghỉ Phép/Công Tác</title>
+  <title>Đơn Xin Nghỉ Phép</title>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     * {
@@ -104,6 +104,20 @@
       min-height: 92px;
       resize: vertical;
     }
+    .date-range-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .date-range-row input[type="date"] {
+      flex: 1;
+      min-width: 0;
+    }
+    .date-sep {
+      font-weight: bold;
+      color: #333333;
+      flex-shrink: 0;
+    }
     .btn-send {
       width: 100%;
       padding: 13px 18px;
@@ -150,6 +164,8 @@
       body { padding: 14px 10px; }
       .form-area { padding: 20px 18px 24px; }
       .top-banner { padding: 20px 16px 16px; }
+      .date-range-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .date-sep { display: none; }
     }
   </style>
 </head>
@@ -159,7 +175,8 @@
   <div class="top-banner">
     <p class="nation-title">Cộng hòa xã hội chủ nghĩa Việt Nam</p>
     <p class="nation-motto">Độc lập - Tự do - Hạnh phúc</p>
-    <h1 class="top-title">Đơn Xin Nghỉ Phép/Công Tác</h1>
+    <h1 class="top-title">Đơn Xin Nghỉ Phép</h1>
+    <h1 class="top-title">Công Tác</h1>
   </div>
 
   <div class="form-area">
@@ -183,18 +200,19 @@
         <label>Tổng số ngày nghỉ<span>*</span></label>
         <input type="text" id="duration" placeholder="Ví dụ: 1 ngày" required>
       </div>
+
       <div class="field">
-        <label>Từ ngày - Đến ngày</label>
-        <div style="display: flex; gap: 10px; align-items: center;">
-          <input type="date" id="fromDate" style="flex: 1;">
-          <span>–</span>
-          <input type="date" id="toDate" style="flex: 1;">
+        <label>Từ ngày - Đến ngày (tùy chọn)</label>
+        <div class="date-range-row">
+          <input type="date" id="fromDate" title="Từ ngày">
+          <span class="date-sep">–</span>
+          <input type="date" id="toDate" title="Đến ngày">
         </div>
       </div>
 
       <div class="field">
-        <label>Lý do xin nghỉ/công tác <span>*</span></label>
-        <textarea id="reason" placeholder="Nhập lý do xin nghỉ phép hoặc công tác..." required></textarea>
+        <label>Lý do xin nghỉ <span>*</span></label>
+        <textarea id="reason" placeholder="Nhập lý do xin nghỉ phép/ công tác..." required></textarea>
       </div>
 
       <div class="field">
@@ -206,11 +224,10 @@
         <label>Chọn Lãnh đạo duyệt đơn <span>*</span></label>
         <select id="managerEmail" required>
           <option value="">-- Chọn email lãnh đạo --</option>
-          <option value="xfury700@gmail.com">Ban HCTH(xfury700@gmail.com)</option>
-          <option value="anime28122003@gmail.com">Ban bla bla hehe (anime28122003@gmail.com)</option>
+          <option value="bao.le@dnpcorp.vn">HSE (bao.le@dnpcorp.vn)</option>
+          <option value="anime28122003@gmail.com">HEHE (anime28122003@gmail.com)</option>
           <!-- Thêm sếp mới tại đây: <option value="email.sep@congty.com">Tên Sếp (email.sep@congty.com)</option> -->
         </select>
-        
       </div>
 
       <button type="submit" class="btn-send" id="submitBtn">GỬI ĐƠN</button>
@@ -228,6 +245,13 @@
 
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
+  function formatVNDate(isoStr) {
+    if (!isoStr) return '';
+    const parts = isoStr.split('-');
+    if (parts.length !== 3) return isoStr;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
   document.getElementById('leaveForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
@@ -241,11 +265,24 @@
     const name = document.getElementById('name').value.trim();
     const dept = document.getElementById('dept').value.trim();
     const pos = document.getElementById('pos').value.trim();
-    const duration = document.getElementById('duration').value.trim();
+    const rawDuration = document.getElementById('duration').value.trim();
+    const fromStr = formatVNDate(document.getElementById('fromDate').value);
+    const toStr = formatVNDate(document.getElementById('toDate').value);
     const reason = document.getElementById('reason').value.trim();
     const empEmail = document.getElementById('empEmail').value.trim();
     const managerEmail = document.getElementById('managerEmail').value;
     const reqId = 'NP-' + Date.now();
+
+    let rangeNote = '';
+    if (fromStr && toStr) {
+      rangeNote = ` (${fromStr} – ${toStr})`;
+    } else if (fromStr) {
+      rangeNote = ` (từ ${fromStr})`;
+    } else if (toStr) {
+      rangeNote = ` (đến ${toStr})`;
+    }
+
+    const duration = `${rawDuration}${rangeNote}`;
 
     const baseParams = new URLSearchParams({
       reqId, name, dept, pos, duration, reason, empEmail, managerEmail
@@ -288,3 +325,4 @@
 
 </body>
 </html>
+
