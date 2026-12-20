@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1b4332">
   <title>Đăng Ký Nghỉ Phép / Công Tác</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -232,7 +233,6 @@
           <option value="">-- Chọn email lãnh đạo --</option>
           <option value="xfury700@gmail.com">Test Lãnh đạo 1 (xfury700@gmail.com)</option>
           <option value="anime28122003@gmail.com">Test Lãnh đạo 2 (anime28122003@gmail.com)</option>
-          <!-- Thêm sếp mới tại đây: <option value="email.sep@congty.com">Tên Sếp (email.sep@congty.com)</option> -->
         </select>
       </div>
 
@@ -244,7 +244,12 @@
 </div>
 
 <script>
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
+  const EMAILJS_PUBLIC_KEY = '4RIGp8CYi9KiSomOq';
+  const EMAILJS_SERVICE_ID = 'service_h38o7ku';
+  const EMAILJS_TEMPLATE_ID = 'template_scdmhyu';
+  const APPROVE_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
+
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
   const requestTypeSelect = document.getElementById('requestType');
   const formHeading = document.getElementById('formHeading');
@@ -282,12 +287,16 @@
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
-  document.getElementById('leaveForm').addEventListener('submit', async function(e) {
+  document.getElementById('leaveForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const statusMsg = document.getElementById('statusMsg');
 
     const isBusiness = requestTypeSelect.value === 'Công tác';
     const reqType = requestTypeSelect.value;
+    const docHeading = isBusiness ? 'GIẤY ĐI CÔNG TÁC' : 'ĐƠN XIN NGHỈ PHÉP';
+    const docHeadingShort = isBusiness ? '[Giấy Đi Công Tác]' : '[Đơn Xin Nghỉ Phép]';
+    const durationFieldLabel = isBusiness ? 'Thời gian công tác:' : 'Tổng ngày/giờ nghỉ:';
+    const reasonFieldLabel = isBusiness ? 'Nội dung công tác:' : 'Lý do nghỉ:';
     const btnTextDefault = isBusiness ? 'GỬI GIẤY CÔNG TÁC' : 'GỬI ĐƠN XIN NGHỈ';
 
     submitBtn.disabled = true;
@@ -315,8 +324,7 @@
       dateRangeText = `Đến ${toDate}`;
     }
 
-    const params = new URLSearchParams({
-      action: 'submit_request',
+    const baseParams = new URLSearchParams({
       reqId,
       reqType,
       name,
@@ -331,24 +339,41 @@
       managerEmail
     });
 
-    try {
-      await fetch(`${WEB_APP_URL}?${params.toString()}`, {
-        method: 'GET',
-        mode: 'no-cors'
-      });
+    const templateParams = {
+      to_email: managerEmail,
+      req_type: reqType,
+      doc_heading: docHeading,
+      doc_heading_short: docHeadingShort,
+      duration_label: durationFieldLabel,
+      reason_label: reasonFieldLabel,
+      from_name: name,
+      dept: dept,
+      pos: pos,
+      duration: duration,
+      from_date: fromDate,
+      to_date: toDate,
+      date_range_text: dateRangeText,
+      reason: reason,
+      reply_to: empEmail,
+      approve_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=approve`,
+      reject_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=reject`
+    };
 
-      submitBtn.disabled = false;
-      submitBtn.innerText = btnTextDefault;
-      statusMsg.innerText = `Đã gửi ${reqType.toLowerCase()} thành công và lưu hệ thống!`;
-      statusMsg.className = 'msg ok';
-      document.getElementById('leaveForm').reset();
-      syncFormByType();
-    } catch (err) {
-      submitBtn.disabled = false;
-      submitBtn.innerText = btnTextDefault;
-      statusMsg.innerText = 'Lỗi kết nối khi gửi đơn: ' + (err.message || 'Vui lòng thử lại');
-      statusMsg.className = 'msg err';
-    }
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+      .then(function() {
+        submitBtn.disabled = false;
+        submitBtn.innerText = btnTextDefault;
+        statusMsg.innerText = 'Đã gửi thành công!';
+        statusMsg.className = 'msg ok';
+        document.getElementById('leaveForm').reset();
+        syncFormByType();
+      })
+      .catch(function(err) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = btnTextDefault;
+        statusMsg.innerText = 'Lỗi EmailJS: ' + (err.text || err.message || 'Kiểm tra lại Template ID');
+        statusMsg.className = 'msg err';
+      });
   });
 
   if ('serviceWorker' in navigator) {
