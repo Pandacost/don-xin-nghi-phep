@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1b4332">
-  <title>Đăng Ký Nghỉ Phép / Công Tác</title>
+  <title>Đơn Xin Nghỉ Phép</title>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     * {
@@ -175,19 +175,11 @@
   <div class="top-banner">
     <p class="nation-title">Cộng hòa xã hội chủ nghĩa Việt Nam</p>
     <p class="nation-motto">Độc lập - Tự do - Hạnh phúc</p>
-    <h1 class="top-title" id="formHeading">Đơn Xin Nghỉ Phép</h1>
+    <h1 class="top-title">Đơn Xin Nghỉ Phép</h1>
   </div>
 
   <div class="form-area">
     <form id="leaveForm">
-      <div class="field">
-        <label>Loại đơn <span>*</span></label>
-        <select id="requestType" required>
-          <option value="Nghỉ phép">Đơn xin nghỉ phép</option>
-          <option value="Công tác">Giấy đi công tác</option>
-        </select>
-      </div>
-
       <div class="field">
         <label>Họ và tên nhân viên <span>*</span></label>
         <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A" required>
@@ -204,12 +196,12 @@
       </div>
 
       <div class="field">
-        <label id="durationLabel">Tổng số ngày nghỉ <span>*</span></label>
+        <label>Tổng số ngày / giờ nghỉ <span>*</span></label>
         <input type="text" id="duration" placeholder="Ví dụ: 1 ngày hoặc 4 giờ (Sáng)" required>
       </div>
 
       <div class="field">
-        <label>Từ ngày - Đến ngày (tùy chọn)</label>
+        <label>Từ ngày – Đến ngày (tùy chọn)</label>
         <div class="date-range-row">
           <input type="date" id="fromDate" title="Từ ngày">
           <span class="date-sep">–</span>
@@ -217,17 +209,8 @@
         </div>
       </div>
 
-       <div class="field">
-         <label>Từ giờ - Đến giờ (tùy chọn)</label>
-         <div class="time-range-row">
-           <input type="time" id="fromTime" title="Từ giờ">
-           <span class="time-sep">–</span>
-           <input type="time" id="toTime" title="Đến giờ">
-         </div>
-       </div>
-
       <div class="field">
-        <label id="reasonLabel">Lý do xin nghỉ <span>*</span></label>
+        <label>Lý do xin nghỉ <span>*</span></label>
         <textarea id="reason" placeholder="Nhập lý do xin nghỉ phép..." required></textarea>
       </div>
 
@@ -242,6 +225,7 @@
           <option value="">-- Chọn email lãnh đạo --</option>
           <option value="xfury700@gmail.com">Test Lãnh đạo 1 (xfury700@gmail.com)</option>
           <option value="anime28122003@gmail.com">Test Lãnh đạo 2 (anime28122003@gmail.com)</option>
+          <!-- Thêm sếp mới tại đây: <option value="email.sep@congty.com">Tên Sếp (email.sep@congty.com)</option> -->
         </select>
       </div>
 
@@ -260,133 +244,74 @@
 
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
-  const requestTypeSelect = document.getElementById('requestType');
-  const formHeading = document.getElementById('formHeading');
-  const durationLabel = document.getElementById('durationLabel');
-  const durationInput = document.getElementById('duration');
-  const reasonLabel = document.getElementById('reasonLabel');
-  const reasonInput = document.getElementById('reason');
-  const submitBtn = document.getElementById('submitBtn');
-  const statusMsg = document.getElementById('statusMsg');
-
-  function syncFormByType() {
-    const isBusiness = requestTypeSelect.value === 'Công tác';
-    formHeading.innerText = isBusiness ? 'Giấy Đi Công Tác' : 'Đơn Xin Nghỉ Phép';
-    durationLabel.innerHTML = isBusiness
-      ? 'Tổng số ngày / giờ công tác <span>*</span>'
-      : 'Tổng số ngày / giờ nghỉ <span>*</span>';
-    durationInput.placeholder = isBusiness
-      ? 'Ví dụ: 2 ngày hoặc 1 buổi chiều'
-      : 'Ví dụ: 1 ngày hoặc 4 giờ (Sáng)';
-    reasonLabel.innerHTML = isBusiness
-      ? 'Nội dung / Địa điểm công tác <span>*</span>'
-      : 'Lý do xin nghỉ <span>*</span>';
-    reasonInput.placeholder = isBusiness
-      ? 'Nhập công việc, địa điểm hoặc khách hàng công tác...'
-      : 'Nhập lý do xin nghỉ phép...';
-    submitBtn.innerText = isBusiness ? 'GỬI GIẤY CÔNG TÁC' : 'GỬI ĐƠN XIN NGHỈ';
-  }
-
-  requestTypeSelect.addEventListener('change', syncFormByType);
-  syncFormByType();
-
   function formatVNDate(isoStr) {
     if (!isoStr) return '';
-    const [y, m, d] = isoStr.split('-');
-    return (d && m && y) ? `${d}/${m}/${y}` : isoStr;
-  }
-
-  function buildDateRangeText(fromDate, toDate) {
-    if (fromDate && toDate) return `${fromDate} – ${toDate}`;
-    if (fromDate) return `Từ ${fromDate}`;
-    if (toDate) return `Đến ${toDate}`;
-    return 'Không chọn';
-  }
-
-  function buildActionUrl(action, paramsObj) {
-    const qs = new URLSearchParams({ ...paramsObj, action }).toString();
-    return `${APPROVE_WEB_APP_URL}?${qs}`;
+    const parts = isoStr.split('-');
+    if (parts.length !== 3) return isoStr;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
   document.getElementById('leaveForm').addEventListener('submit', function(e) {
     e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
 
-    const formEl = this;
-    const isBusiness = requestTypeSelect.value === 'Công tác';
-    const reqType = requestTypeSelect.value;
-    const btnTextDefault = isBusiness ? 'GỬI GIẤY CÔNG TÁC' : 'GỬI ĐƠN XIN NGHỈ';
-
-    submitBtn.disabled = true;
-    submitBtn.innerText = 'Đang gửi đơn...';
+    btn.disabled = true;
+    btn.innerText = 'Đang gửi đơn...';
     statusMsg.className = 'msg';
     statusMsg.style.display = 'none';
 
     const name = document.getElementById('name').value.trim();
     const dept = document.getElementById('dept').value.trim();
     const pos = document.getElementById('pos').value.trim();
-    const duration = document.getElementById('duration').value.trim();
-    const fromDate = formatVNDate(document.getElementById('fromDate').value);
-    const toDate = formatVNDate(document.getElementById('toDate').value);
-    const timeRangeText = document.getElementById('timeRange').value.trim() || 'Không chọn';
+    const rawDuration = document.getElementById('duration').value.trim();
+    const fromStr = formatVNDate(document.getElementById('fromDate').value);
+    const toStr = formatVNDate(document.getElementById('toDate').value);
     const reason = document.getElementById('reason').value.trim();
     const empEmail = document.getElementById('empEmail').value.trim();
     const managerEmail = document.getElementById('managerEmail').value;
-    const reqId = (isBusiness ? 'CT-' : 'NP-') + Date.now();
-    const dateRangeText = buildDateRangeText(fromDate, toDate);
+    const reqId = 'NP-' + Date.now();
 
-    const sharedParams = {
-      reqId,
-      reqType,
-      name,
-      dept,
-      pos,
-      duration,
-      fromDate,
-      toDate,
-      dateRangeText,
-      timeRangeText,
-      reason,
-      empEmail,
-      managerEmail
-    };
+    let rangeNote = '';
+    if (fromStr && toStr) {
+      rangeNote = ` (${fromStr} – ${toStr})`;
+    } else if (fromStr) {
+      rangeNote = ` (từ ${fromStr})`;
+    } else if (toStr) {
+      rangeNote = ` (đến ${toStr})`;
+    }
+
+    const duration = `${rawDuration}${rangeNote}`;
+
+    const baseParams = new URLSearchParams({
+      reqId, name, dept, pos, duration, reason, empEmail, managerEmail
+    });
 
     const templateParams = {
       to_email: managerEmail,
-      req_type: reqType,
-      doc_heading: isBusiness ? 'GIẤY ĐI CÔNG TÁC' : 'ĐƠN XIN NGHỈ PHÉP',
-      doc_heading_short: isBusiness ? '[Giấy Đi Công Tác]' : '[Đơn Xin Nghỉ Phép]',
-      duration_label: isBusiness ? 'Thời gian công tác:' : 'Tổng ngày/giờ nghỉ:',
-      reason_label: isBusiness ? 'Nội dung công tác:' : 'Lý do nghỉ:',
       from_name: name,
-      dept,
-      pos,
-      duration,
-      from_date: fromDate,
-      to_date: toDate,
-      date_range_text: dateRangeText,
-      time_range_text: timeRangeText,
-      reason,
+      dept: dept,
+      pos: pos,
+      duration: duration,
+      reason: reason,
       reply_to: empEmail,
-      approve_url: buildActionUrl('approve', sharedParams),
-      reject_url: buildActionUrl('reject', sharedParams)
+      approve_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=approve`,
+      reject_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=reject`
     };
 
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
       .then(function() {
-        submitBtn.disabled = false;
-        submitBtn.innerText = btnTextDefault;
-        statusMsg.innerText = 'Đã gửi thành công!';
+        btn.disabled = false;
+        btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
+        statusMsg.innerText = 'Đã gửi đơn thành công qua EmailJS!';
         statusMsg.className = 'msg ok';
-        statusMsg.style.display = 'block';
-        formEl.reset();
-        syncFormByType();
+        document.getElementById('leaveForm').reset();
       })
       .catch(function(err) {
-        submitBtn.disabled = false;
-        submitBtn.innerText = btnTextDefault;
-        statusMsg.innerText = 'Lỗi EmailJS: ' + (err.text || err.message || 'Thử lại sau ít phút');
+        btn.disabled = false;
+        btn.innerText = 'GỬI ĐƠN XIN NGHỈ';
+        statusMsg.innerText = 'Lỗi EmailJS: ' + (err.text || err.message || 'Kiểm tra lại Template ID');
         statusMsg.className = 'msg err';
-        statusMsg.style.display = 'block';
       });
   });
 
@@ -397,7 +322,6 @@
   }
 </script>
 
-
-
 </body>
 </html>
+
