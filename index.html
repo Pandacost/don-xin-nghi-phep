@@ -253,9 +253,9 @@
 </div>
 
 <script>
-  const EMAILJS_PUBLIC_KEY = '44RIGp8CYi9KiSomOq';
+  const EMAILJS_PUBLIC_KEY = '4RIGp8CYi9KiSomOq';
   const EMAILJS_SERVICE_ID = 'service_h38o7ku';
-  const EMAILJS_TEMPLATE_ID = 'template_5li8oui';
+  const EMAILJS_TEMPLATE_ID = 'template_scdmhyu';
   const APPROVE_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvUpdhKd7mTXWCmg9XVqA-TGiqOk4vhfHGwJfAwye0kil9ZetXzttdDvJ8keABzUc/exec';
 
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
@@ -267,16 +267,17 @@
   const reasonLabel = document.getElementById('reasonLabel');
   const reasonInput = document.getElementById('reason');
   const submitBtn = document.getElementById('submitBtn');
+  const statusMsg = document.getElementById('statusMsg');
 
   function syncFormByType() {
     const isBusiness = requestTypeSelect.value === 'Công tác';
     formHeading.innerText = isBusiness ? 'Giấy Đi Công Tác' : 'Đơn Xin Nghỉ Phép';
     durationLabel.innerHTML = isBusiness
-      ? 'Tổng số ngày công tác <span>*</span>'
-      : 'Tổng số ngày nghỉ <span>*</span>';
+      ? 'Tổng số ngày / giờ công tác <span>*</span>'
+      : 'Tổng số ngày / giờ nghỉ <span>*</span>';
     durationInput.placeholder = isBusiness
       ? 'Ví dụ: 2 ngày hoặc 1 buổi chiều'
-      : 'Ví dụ: 1 ngày hoặc 1 buổi chiều';
+      : 'Ví dụ: 1 ngày hoặc 4 giờ (Sáng)';
     reasonLabel.innerHTML = isBusiness
       ? 'Nội dung / Địa điểm công tác <span>*</span>'
       : 'Lý do xin nghỉ <span>*</span>';
@@ -291,27 +292,29 @@
 
   function formatVNDate(isoStr) {
     if (!isoStr) return '';
-    const parts = isoStr.split('-');
-    if (parts.length !== 3) return isoStr;
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    const [y, m, d] = isoStr.split('-');
+    return (d && m && y) ? `${d}/${m}/${y}` : isoStr;
+  }
+
+  function buildDateRangeText(fromDate, toDate) {
+    if (fromDate && toDate) return `${fromDate} – ${toDate}`;
+    if (fromDate) return `Từ ${fromDate}`;
+    if (toDate) return `Đến ${toDate}`;
+    return 'Không chọn';
+  }
+
+  function buildActionUrl(action, paramsObj) {
+    const qs = new URLSearchParams({ ...paramsObj, action }).toString();
+    return `${APPROVE_WEB_APP_URL}?${qs}`;
   }
 
   document.getElementById('leaveForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    const statusMsg = document.getElementById('statusMsg');
 
+    const formEl = this;
     const isBusiness = requestTypeSelect.value === 'Công tác';
     const reqType = requestTypeSelect.value;
-    const docHeading = isBusiness ? 'GIẤY ĐI CÔNG TÁC' : 'ĐƠN XIN NGHỈ PHÉP';
-    const docHeadingShort = isBusiness ? '[Giấy Đi Công Tác]' : '[Đơn Xin Nghỉ Phép]';
-    const durationFieldLabel = isBusiness ? 'Thời gian công tác:' : 'Tổng ngày nghỉ:';
-    const reasonFieldLabel = isBusiness ? 'Nội dung công tác:' : 'Lý do nghỉ:';
     const btnTextDefault = isBusiness ? 'GỬI GIẤY CÔNG TÁC' : 'GỬI ĐƠN XIN NGHỈ';
-
-    submitBtn.disabled = true;
-    submitBtn.innerText = 'Đang gửi đơn...';
-    statusMsg.className = 'msg';
-    statusMsg.style.display = 'none';
 
     const name = document.getElementById('name').value.trim();
     const dept = document.getElementById('dept').value.trim();
@@ -319,22 +322,14 @@
     const duration = document.getElementById('duration').value.trim();
     const fromDate = formatVNDate(document.getElementById('fromDate').value);
     const toDate = formatVNDate(document.getElementById('toDate').value);
-    const time_range_text = document.getElementById('timeRange').value.trim() || 'Không chọn';
+    const timeRangeText = document.getElementById('timeRange').value.trim() || 'Không chọn';
     const reason = document.getElementById('reason').value.trim();
     const empEmail = document.getElementById('empEmail').value.trim();
     const managerEmail = document.getElementById('managerEmail').value;
     const reqId = (isBusiness ? 'CT-' : 'NP-') + Date.now();
+    const dateRangeText = buildDateRangeText(fromDate, toDate);
 
-    let dateRangeText = 'Không chọn';
-    if (fromDate && toDate) {
-      dateRangeText = `${fromDate} – ${toDate}`;
-    } else if (fromDate) {
-      dateRangeText = `Từ ${fromDate}`;
-    } else if (toDate) {
-      dateRangeText = `Đến ${toDate}`;
-    }
-
-    const baseParams = new URLSearchParams({
+    const sharedParams = {
       reqId,
       reqType,
       name,
@@ -344,44 +339,49 @@
       fromDate,
       toDate,
       dateRangeText,
+      timeRangeText,
       reason,
       empEmail,
       managerEmail
-    });
+    };
 
     const templateParams = {
       to_email: managerEmail,
       req_type: reqType,
-      doc_heading: docHeading,
-      doc_heading_short: docHeadingShort,
-      duration_label: durationFieldLabel,
-      reason_label: reasonFieldLabel,
+      doc_heading: isBusiness ? 'GIẤY ĐI CÔNG TÁC' : 'ĐƠN XIN NGHỈ PHÉP',
+      doc_heading_short: isBusiness ? '[Giấy Đi Công Tác]' : '[Đơn Xin Nghỉ Phép]',
+      duration_label: isBusiness ? 'Thời gian công tác:' : 'Tổng ngày/giờ nghỉ:',
+      reason_label: isBusiness ? 'Nội dung công tác:' : 'Lý do nghỉ:',
       from_name: name,
-      dept: dept,
-      pos: pos,
-      duration: duration,
+      dept,
+      pos,
+      duration,
       from_date: fromDate,
       to_date: toDate,
       date_range_text: dateRangeText,
-      reason: reason,
+      time_range_text: timeRangeText,
+      reason,
       reply_to: empEmail,
-      approve_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=approve`,
-      reject_url: `${APPROVE_WEB_APP_URL}?${baseParams.toString()}&action=reject`
+      approve_url: buildActionUrl('approve', sharedParams),
+      reject_url: buildActionUrl('reject', sharedParams)
     };
+
+    // Phản hồi giao diện ngay để không phải chờ mạng/queue EmailJS
+    statusMsg.innerText = 'Đã gửi đơn! Đang chuyển tới lãnh đạo...';
+    statusMsg.className = 'msg ok';
+    statusMsg.style.display = 'block';
+    formEl.reset();
+    syncFormByType();
+    submitBtn.disabled = false;
+    submitBtn.innerText = btnTextDefault;
 
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
       .then(function() {
-        submitBtn.disabled = false;
-        submitBtn.innerText = btnTextDefault;
         statusMsg.innerText = 'Đã gửi thành công!';
         statusMsg.className = 'msg ok';
-        document.getElementById('leaveForm').reset();
-        syncFormByType();
       })
       .catch(function(err) {
-        submitBtn.disabled = false;
-        submitBtn.innerText = btnTextDefault;
-        statusMsg.innerText = 'Lỗi EmailJS: ' + (err.text || err.message || 'Kiểm tra lại Template ID');
+        statusMsg.innerText = 'Gửi gặp lỗi: ' + (err.text || err.message || 'Thử gửi lại giúp mình');
         statusMsg.className = 'msg err';
       });
   });
