@@ -104,16 +104,16 @@
       min-height: 92px;
       resize: vertical;
     }
-    .date-range-row {
+    .range-row {
       display: flex;
       gap: 10px;
       align-items: center;
     }
-    .date-range-row input[type="date"] {
+    .range-row input {
       flex: 1;
       min-width: 0;
     }
-    .date-sep {
+    .range-sep {
       font-weight: bold;
       color: #333333;
       flex-shrink: 0;
@@ -164,8 +164,8 @@
       body { padding: 14px 10px; }
       .form-area { padding: 20px 18px 24px; }
       .top-banner { padding: 20px 16px 16px; }
-      .date-range-row { flex-direction: column; align-items: stretch; gap: 8px; }
-      .date-sep { display: none; }
+      .range-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .range-sep { display: none; }
     }
   </style>
 </head>
@@ -210,16 +210,20 @@
 
       <div class="field">
         <label>Từ ngày – Đến ngày (tùy chọn)</label>
-        <div class="date-range-row">
+        <div class="range-row">
           <input type="date" id="fromDate" title="Từ ngày">
-          <span class="date-sep">–</span>
+          <span class="range-sep">–</span>
           <input type="date" id="toDate" title="Đến ngày">
         </div>
       </div>
 
       <div class="field">
         <label>Từ giờ – Đến giờ (tùy chọn)</label>
-        <input type="text" id="timeRange" placeholder="Ví dụ: 08:00 – 11:30">
+        <div class="range-row">
+          <input type="time" id="fromTime" title="Từ giờ">
+          <span class="range-sep">–</span>
+          <input type="time" id="toTime" title="Đến giờ">
+        </div>
       </div>
 
       <div class="field">
@@ -292,10 +296,26 @@
     return (d && m && y) ? `${d}/${m}/${y}` : isoStr;
   }
 
+  function formatVNTime(timeStr) {
+    if (!timeStr) return '';
+    const [hStr, mStr] = timeStr.split(':');
+    const h = parseInt(hStr, 10);
+    if (isNaN(h)) return timeStr;
+    const period = h >= 12 ? 'Chiều' : 'Sáng';
+    return `${timeStr} (${period})`;
+  }
+
   function buildDateRangeText(fromDate, toDate) {
     if (fromDate && toDate) return `${fromDate} – ${toDate}`;
     if (fromDate) return `Từ ${fromDate}`;
     if (toDate) return `Đến ${toDate}`;
+    return 'Không chọn';
+  }
+
+  function buildTimeRangeText(fromTimeText, toTimeText) {
+    if (fromTimeText && toTimeText) return `${fromTimeText} – ${toTimeText}`;
+    if (fromTimeText) return `Từ ${fromTimeText}`;
+    if (toTimeText) return `Đến ${toTimeText}`;
     return 'Không chọn';
   }
 
@@ -323,7 +343,9 @@
     const duration = document.getElementById('duration').value.trim();
     const fromDate = formatVNDate(document.getElementById('fromDate').value);
     const toDate = formatVNDate(document.getElementById('toDate').value);
-    const timeRangeText = document.getElementById('timeRange').value.trim() || 'Không chọn';
+    const fromTime = formatVNTime(document.getElementById('fromTime').value);
+    const toTime = formatVNTime(document.getElementById('toTime').value);
+    const timeRangeText = buildTimeRangeText(fromTime, toTime);
     const reason = document.getElementById('reason').value.trim();
     const empEmail = document.getElementById('empEmail').value.trim();
     const managerEmail = document.getElementById('managerEmail').value;
@@ -340,6 +362,8 @@
       fromDate,
       toDate,
       dateRangeText,
+      fromTime,
+      toTime,
       timeRangeText,
       reason,
       empEmail,
@@ -360,6 +384,8 @@
       from_date: fromDate,
       to_date: toDate,
       date_range_text: dateRangeText,
+      from_time: fromTime,
+      to_time: toTime,
       time_range_text: timeRangeText,
       reason,
       reply_to: empEmail,
