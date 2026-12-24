@@ -208,24 +208,23 @@
         <input type="text" id="duration" placeholder="Ví dụ: 1 ngày hoặc 4 giờ (Sáng)" required>
       </div>
 
-       <div class="field">
-         <label>Từ giờ – Đến giờ (tùy chọn)</label>
-         <div class="time-range-row">
-           <input type="time" id="fromTime" title="Từ giờ">
-           <span class="time-sep">–</span>
-           <input type="time" id="toTime" title="Đến giờ">
-         </div>
-       </div>
-
-
       <div class="field">
-        <label>Từ ngày – Đến ngày (tùy chọn)</label>
+        <label>Từ ngày - Đến ngày (tùy chọn)</label>
         <div class="date-range-row">
           <input type="date" id="fromDate" title="Từ ngày">
           <span class="date-sep">–</span>
           <input type="date" id="toDate" title="Đến ngày">
         </div>
       </div>
+
+       <div class="field">
+         <label>Từ giờ - Đến giờ (tùy chọn)</label>
+         <div class="time-range-row">
+           <input type="time" id="fromTime" title="Từ giờ">
+           <span class="time-sep">–</span>
+           <input type="time" id="toTime" title="Đến giờ">
+         </div>
+       </div>
 
       <div class="field">
         <label id="reasonLabel">Lý do xin nghỉ <span>*</span></label>
@@ -273,11 +272,11 @@
     const isBusiness = requestTypeSelect.value === 'Công tác';
     formHeading.innerText = isBusiness ? 'Giấy Đi Công Tác' : 'Đơn Xin Nghỉ Phép';
     durationLabel.innerHTML = isBusiness
-      ? 'Tổng số ngày / giờ công tác <span>*</span>'
-      : 'Tổng số ngày / giờ nghỉ <span>*</span>';
+      ? 'Tổng số ngày công tác <span>*</span>'
+      : 'Tổng số ngày nghỉ <span>*</span>';
     durationInput.placeholder = isBusiness
       ? 'Ví dụ: 2 ngày hoặc 1 buổi chiều'
-      : 'Ví dụ: 1 ngày hoặc 4 giờ (Sáng)';
+      : 'Ví dụ: 1 ngày hoặc 1 buổi chiều';
     reasonLabel.innerHTML = isBusiness
       ? 'Nội dung / Địa điểm công tác <span>*</span>'
       : 'Lý do xin nghỉ <span>*</span>';
@@ -305,7 +304,7 @@
     const reqType = requestTypeSelect.value;
     const docHeading = isBusiness ? 'GIẤY ĐI CÔNG TÁC' : 'ĐƠN XIN NGHỈ PHÉP';
     const docHeadingShort = isBusiness ? '[Giấy Đi Công Tác]' : '[Đơn Xin Nghỉ Phép]';
-    const durationFieldLabel = isBusiness ? 'Thời gian công tác:' : 'Tổng ngày/giờ nghỉ:';
+    const durationFieldLabel = isBusiness ? 'Thời gian công tác:' : 'Tổng ngày nghỉ:';
     const reasonFieldLabel = isBusiness ? 'Nội dung công tác:' : 'Lý do nghỉ:';
     const btnTextDefault = isBusiness ? 'GỬI GIẤY CÔNG TÁC' : 'GỬI ĐƠN XIN NGHỈ';
 
