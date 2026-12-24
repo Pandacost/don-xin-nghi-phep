@@ -316,6 +316,11 @@
     const reqType = requestTypeSelect.value;
     const btnTextDefault = isBusiness ? 'GỬI GIẤY CÔNG TÁC' : 'GỬI ĐƠN XIN NGHỈ';
 
+    submitBtn.disabled = true;
+    submitBtn.innerText = 'Đang gửi đơn...';
+    statusMsg.className = 'msg';
+    statusMsg.style.display = 'none';
+
     const name = document.getElementById('name').value.trim();
     const dept = document.getElementById('dept').value.trim();
     const pos = document.getElementById('pos').value.trim();
@@ -366,23 +371,22 @@
       reject_url: buildActionUrl('reject', sharedParams)
     };
 
-    // Phản hồi giao diện ngay để không phải chờ mạng/queue EmailJS
-    statusMsg.innerText = 'Đã gửi đơn! Đang chuyển tới lãnh đạo...';
-    statusMsg.className = 'msg ok';
-    statusMsg.style.display = 'block';
-    formEl.reset();
-    syncFormByType();
-    submitBtn.disabled = false;
-    submitBtn.innerText = btnTextDefault;
-
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
       .then(function() {
+        submitBtn.disabled = false;
+        submitBtn.innerText = btnTextDefault;
         statusMsg.innerText = 'Đã gửi thành công!';
         statusMsg.className = 'msg ok';
+        statusMsg.style.display = 'block';
+        formEl.reset();
+        syncFormByType();
       })
       .catch(function(err) {
-        statusMsg.innerText = 'Gửi gặp lỗi: ' + (err.text || err.message || 'Thử gửi lại giúp mình');
+        submitBtn.disabled = false;
+        submitBtn.innerText = btnTextDefault;
+        statusMsg.innerText = 'Lỗi EmailJS: ' + (err.text || err.message || 'Thử lại sau ít phút');
         statusMsg.className = 'msg err';
+        statusMsg.style.display = 'block';
       });
   });
 
@@ -392,6 +396,8 @@
     });
   }
 </script>
+
+
 
 </body>
 </html>
