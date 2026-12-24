@@ -204,9 +204,19 @@
       </div>
 
       <div class="field">
-        <label id="durationLabel">Tổng số ngày / giờ nghỉ <span>*</span></label>
+        <label id="durationLabel">Tổng số ngày nghỉ <span>*</span></label>
         <input type="text" id="duration" placeholder="Ví dụ: 1 ngày hoặc 4 giờ (Sáng)" required>
       </div>
+
+       <div class="field">
+         <label>Từ giờ – Đến giờ (tùy chọn)</label>
+         <div class="time-range-row">
+           <input type="time" id="fromTime" title="Từ giờ">
+           <span class="time-sep">–</span>
+           <input type="time" id="toTime" title="Đến giờ">
+         </div>
+       </div>
+
 
       <div class="field">
         <label>Từ ngày – Đến ngày (tùy chọn)</label>
